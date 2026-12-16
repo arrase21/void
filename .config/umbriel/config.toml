@@ -1,0 +1,23 @@
+# ==============================================================================
+# Includes
+
+[include]
+files = [
+   "modules/autostart.toml",
+   "modules/env.toml",
+   "modules/input.toml", 
+   "modules/keybinds.toml", 
+   "modules/animations.toml", 
+   "modules/layout.toml",
+   "modules/layer.toml", 
+   "modules/rules.toml",
+]
+
+[include.optional]
+files = ["noctalia.toml",]
+
+# [general]
+# autostart = ["/home/arrase/.config/umbriel/autostart.sh"]
+# ==============================================================================
+[appearance.blur]
+radius = 3

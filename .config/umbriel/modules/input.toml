@@ -1,0 +1,23 @@
+# ─────────────────────────── Input (input) ───────────────────────────
+[input.keyboard]
+repeat_rate = 50
+repeat_delay = 230
+
+[input.touchpad]
+natural_scroll = true
+sensitivity = 0.4
+
+[input.mouse]
+sensitivity = 0.4
+
+# [input.focus]
+# follows_mouse = true     # follow_mouse = 1
+
+[input.cursor]
+hide_when_typing = true      # hide_on_key_press = true
+hide_timeout_ms = 10000      # inactive_timeout = 10 s
+follows_focus = true         # warp_on_change_workspace = 1 (approximation la plus proche)
+
+[input.touchpad.gestures.four_finger]
+up = "overview"
+down = "overview_spread"

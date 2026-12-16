@@ -1,0 +1,9 @@
+# ─────────────────────────── Autostart (autostart.lua) ───────────────────────────
+[general]
+autostart = [
+   "noctalia",
+   "/usr/libexec/polkit-gnome-authentication-agent-1",
+   "pipewire >/dev/null 2>&1 &",
+   "pipewire-pulse >/dev/null 2>&1 &",
+   "wireplumber >/dev/null 2>&1 &",
+]

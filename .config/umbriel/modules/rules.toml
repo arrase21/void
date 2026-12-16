@@ -1,0 +1,47 @@
+# ─────────────────────────── Rules ───────────────────────────
+[[window_rule]]
+blur = true
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielSharePicker$"
+default_floating = true
+default_floating_size_px = { width = 800, height = 600 }
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielShortcuts$"
+default_floating = true
+default_floating_size_px = { width = 940, height = 640 }
+
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture)$"
+default_floating = true
+default_maximize = false
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+[[window_rule]]
+match.title = "^notificationtoasts_.+_desktop"
+default_position = { x = 0, y = 0, anchor = "bottom_right" }
+default_focused = false
+default_pinned = true
+
+# Scroll more slowly on the touchpad in one application.
+[[window_rule]]
+match.app_id = "^glide-glide$"
+touchpad_scroll_factor = 0.5
+default_workspace = 2
+
+[[window_rule]]
+match.title = "mpv"
+default_floating = true
+default_floating_size_px = { width = 550, height = 320 }
+default_position = { x = 0, y = 0, anchor = "top_right" }
+
+[[window_rule]]
+match.app_id = "^org.telegram.desktop$"
+touchpad_scroll_factor = 0.5
+default_workspace = 3
+
+[[window_rule]]
+match.app_id = '^floatterm$'
+default_floating = true
+default_floating_size_px = { width = 830, height = 500 }
