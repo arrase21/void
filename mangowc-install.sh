@@ -25,24 +25,23 @@ warn() {
 ### ---------------------------------
 
 core_pkgs="
-bc curl wget unzip 7zip git jq inxi xdg-user-dirs
+bc wget unzip 7zip git jq inxi xdg-user-dirs
 playerctl wiremix libspa-bluetooth pamixer bluetui
-bluez dbus turnstile seatd zzzy xdg-portal-wlr
+bluez dbus turnstile seatd zzzy xdg-desktop-portal-umbriel
 linux-firmware-intel mesa-dri rsync
 intel-video-accel zramen pipewire wireplumber
-iwd udevil chrony
+iwd udevil gnome-keyring
 "
 
 wayland_pkgs="
-mangowc grim slurp swappy cliphist wlsunset
-mpv rust cargo awww sox ImageMagick matugen
-sound-theme-freedesktop brightnessctl
+noctalia umbriel mpv rust cargo sox ripgrep
+sound-theme-freedesktop wl-clipboard
 "
 
 desktop_apps_pkgs="
-foot Thunar telegram-desktop rofi quickshell
+foot Thunar telegram-desktop htop fastfetch
 yazi fd bat fzf eza fish-shell tmux btop
-go tree-sitter-cli lazygit
+go tree-sitter-cli lazygit neovim
 "
 
 build_deps="
@@ -50,13 +49,26 @@ meson ninja gcc make
 "
 
 ### ---------------------------------
+# DEV
+### ---------------------------------
+
+install_dev_tools() {
+    title "Dev tools"
+
+    go install golang.org/x/tools/gopls@latest || warn "gopls falló"
+    go install golang.org/x/tools/cmd/goimports@latest || warn "goimports falló"
+    go install mvdan.cc/gofumpt@latest || warn "gofumpt falló"
+    go install github.com/kackerx/sqlmux/cmd/sqlmux@latest || warn "sqlmux falló"
+}
+
+### ---------------------------------
 # REPOSITORIES
 ### ---------------------------------
 
 add_repositories() {
     title "Adding repositories"
-    echo "repository=https://repo.voiders.dev" |
-        sudo tee /etc/xbps.d/10-voiders-community.conf > /dev/null
+    echo "repository=https://universalrepo.pages.dev/void" |
+        sudo tee /etc/xbps.d/10-universalrepository.conf > /dev/null
     sudo xbps-install -S
     ok "Repositories added"
 }
@@ -114,8 +126,7 @@ clone_dotfiles() {
             "$HOME/repos/void"
     else
         step "Updating existing repository"
-
-        git -C "$HOME/repos/void" pull --rebase
+        git -C "$HOME/repos/void" pull --rebase --autostash
     fi
 
     ok "Dotfiles ready in $HOME/repos/void"
@@ -188,6 +199,64 @@ copy_configs() {
 }
 
 ### ---------------------------------
+# GLIDE BROWSER
+### ---------------------------------
+
+install_glide() {
+    title "Glide Browser"
+
+    local arch latest version tmp
+    arch="$(uname -m)"
+    local dest="$HOME/.local/opt/glide"
+
+    latest="$(curl -fsIL -o /dev/null -w '%{url_effective}' \
+        https://github.com/glide-browser/glide/releases/latest)" || latest=""
+    version="${latest##*/}"
+
+    if [[ ! "$version" =~ ^[0-9] ]]; then
+        warn "No se pudo averiguar la versión de Glide"
+        return 0
+    fi
+
+    local url="https://github.com/glide-browser/glide/releases/download/$version/glide.linux-$arch.tar.xz"
+    tmp="$(mktemp -d)"
+
+    step "Downloading Glide $version"
+    if ! curl -fL -o "$tmp/glide.tar.xz" "$url"; then
+        warn "No se pudo descargar Glide"
+        rm -rf "$tmp"
+        return 0
+    fi
+
+    mkdir -p "$tmp/app"
+    if ! tar -xJf "$tmp/glide.tar.xz" -C "$tmp/app" --strip-components=1 ||
+        [ ! -x "$tmp/app/glide" ]; then
+        warn "El archivo de Glide no tiene el formato esperado"
+        rm -rf "$tmp"
+        return 0
+    fi
+
+    mkdir -p "$HOME/.local/opt" "$HOME/.local/bin" "$HOME/.local/share/applications"
+    rm -rf "$dest"
+    mv "$tmp/app" "$dest"
+    rm -rf "$tmp"
+
+    ln -sfn "$dest/glide" "$HOME/.local/bin/glide"
+
+    cat > "$HOME/.local/share/applications/glide.desktop" << EOF
+[Desktop Entry]
+Type=Application
+Name=Glide
+Exec=$dest/glide %u
+Icon=$dest/browser/chrome/icons/default/default128.png
+Categories=Network;WebBrowser;
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
+EOF
+
+    ok "Glide $version installed"
+}
+
+### ---------------------------------
 # FONTS
 ### ---------------------------------
 
@@ -230,6 +299,25 @@ install_fonts() {
     fc-cache -fv
 
     ok "Fonts installed"
+}
+
+### ---------------------------------
+# IWD
+### ---------------------------------
+
+configure_iwd() {
+    step "Configuring iwd"
+    sudo mkdir -p /etc/iwd
+    if [ -f /etc/iwd/main.conf ]; then
+        sudo cp -n /etc/iwd/main.conf /etc/iwd/main.conf.bak
+    fi
+    sudo tee /etc/iwd/main.conf > /dev/null << 'EOF'
+[General]
+EnableNetworkConfiguration=true
+
+[Network]
+NameResolvingService=resolvconf
+EOF
 }
 
 ### ---------------------------------
@@ -332,7 +420,7 @@ setup() {
     ### -----------------------------
     # CORE SERVICES
     ### -----------------------------
-    step "Adding &USER to group"
+    step "Adding $USER to group"
     sudo usermod -aG _seatd,wheel,video,input,kvm "$USER"
     ok "Groups added (requires logout or reboot)"
     step "Enabling core services"
@@ -382,19 +470,16 @@ EOF
 
     disable_service dhcpcd
     disable_service wpa_supplicant
-
+    configure_iwd
     enable_service iwd
+    sleep 5
+    sudo sv restart iwd || warn "No se pudo reiniciar iwd"
 
     ### -----------------------------
     # BLUETOOTH
     ### -----------------------------
     step "Configuring Bluetooth"
     enable_service bluetoothd
-    ### -----------------------------
-    # CHRONY
-    ### -----------------------------
-    step "Configuring chrony"
-    enable_service chronyd
 
     ### -----------------------------
     # VERIFY
@@ -409,13 +494,12 @@ EOF
         zramen
         bluetoothd
         iwd
-        chronyd
     )
 
     local failed=0
 
     for service in "${services[@]}"; do
-        if sv status "$service" >/dev/null 2>&1; then
+        if sudo sv check "$service" >/dev/null 2>&1; then
             echo "  ✔ $service"
         else
             echo "  ❌ $service"
@@ -442,8 +526,10 @@ main() {
     title "Mangowc Installer"
     add_repositories
     install_dependencies
+    install_dev_tools
     clone_dotfiles
     copy_configs
+    install_glide
     install_user_dbus
     install_fonts
     setup
@@ -453,6 +539,13 @@ main() {
     echo
     echo "👉 Restart your session or reboot the system."
     echo
+
+    if [ ! -x "$HOME/.local/opt/glide/glide" ]; then
+        warn "Glide NO se instaló. Revisa el log o descárgalo de:"
+        echo "https://github.com/glide-browser/glide/releases/latest"
+        echo
+    fi
+
     echo "📄 Log saved at:"
     echo "$LOG"
     echo
