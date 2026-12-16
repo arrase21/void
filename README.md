@@ -30,15 +30,18 @@ Includes launchers, notifications, editor  — fully configured!
 
 ### 📦 Using Curl
 ```bash
-curl -O https://raw.githubusercontent.com/arrase21/void/main/mangowc-install.sh
-chmod +x script.sh
-sudo ./script
+curl -O https://raw.githubusercontent.com/arrase21/void/main/void-install.sh
+chmod +x void-install.s
+sudo ./void-install.sh
 ```
 ---
 💚 Made for Void Linux users
 with ❤️ by arrase21
 
 💫 Thanks to [DreamMaoMao](https://github.com/DreamMaoMao/mangowc)  
+for their amazing work on **mangowc**!
+
+💫 Thanks to [Noctalia](https://github.com/noctalia-dev/umbriel)  
 for their amazing work on **mangowc**!
 
 ---
