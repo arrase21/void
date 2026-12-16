@@ -48,22 +48,10 @@ for their amazing work on **mangowc**!
 
 ## 🐚 Noctalia Shell / Waybar
 
-This setup includes two bar options: **Waybar** (default) and **Noctalia Shell**.
+This setup includes two bar options: **Waybar**  and **Noctalia Shell** (default).
 
 - **Noctalia Shell**: [https://github.com/noctalia-dev/noctalia](https://github.com/noctalia-dev/noctalia)
-- **Waybar**: Default configuration included
-
-### 🔄 Switching between bars
-
-To use **Noctalia** instead of Waybar:
-1. Open `autostart.sh` and comment **ALL lines** (noctalia handles notifications, clipboard, etc. — leaving them causes duplicates with mako/cliphist) OR Comment `exec-once=~/.config/mango/autostart.sh` in `config.conf`
-2. Uncomment `exec-once=noctalia` in `config.conf`
-3. Add binds Noctalia
-
-To switch back to **Waybar**:
-1. Uncomment all lines in `autostart.sh`
-2. Uncomment `exec-once=~/.config/mango/autostart.sh` in `config.conf`
-3. Comment `exec-once=noctalia` in `config.conf`
+- **Waybar**: Configuration included
 ---
 
 ## ⚠️ Errors / Workflow Notes
